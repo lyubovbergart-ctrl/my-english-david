@@ -60,4 +60,4 @@ body{background:var(--bg)}.wrap{max-width:1350px}.site-nav{display:flex;flex-wra
   const exp=el('export');if(exp){exp.insertAdjacentHTML('afterend',' <button class="btn light" id="shadowexport">Скачать Shadowing (.json)</button>');el('shadowexport').onclick=()=>{const b=new Blob([JSON.stringify(sessions,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='david_shadowing_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}}
   const valid=['home','vocab','practice','lessons','shadow','mistakes'];const h=location.hash.slice(1);if(valid.includes(h))show(h);
 })();
-</script><script defer src="study-upgrade.js?v=2"></script><script defer src="courses.js?v=1"></script><script defer src="reading-writing.js?v=1"></script><script defer src="vocab-shadow-upgrade.js?v=1"></script></body></html>
+</script><script defer src="study-upgrade.js?v=2"></script><script defer src="courses.js?v=2"></script><script defer src="reading-writing.js?v=1"></script><script defer src="vocab-shadow-upgrade.js?v=1"></script></body></html>
