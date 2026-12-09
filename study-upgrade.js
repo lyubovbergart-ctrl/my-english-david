@@ -41,8 +41,22 @@ tabs.querySelectorAll('[data-study-group]').forEach(b=>b.onclick=()=>{groupIndex
 const g=groups[groupIndex];stats.textContent=g.intro+' · '+g.items.length+' заданий';
 list.innerHTML=g.items.map((it,i)=>{
 const id=groupIndex+'-'+i,title=it[0],your=it[1],answer=it[2],kind=it[3],why=it[4];
-return '<details class="study-detail" data-id="'+id+'"><summary>'+(i+1)+'. '+esc(title)+'</summary><div class="study-write"><label for="study-a-'+id+'">Попробуй ещё раз (сохраняется только в этом браузере):</label><textarea id="study-a-'+id+'" data-study-answer="'+id+'" placeholder="Напиши ответ по-английски…">'+esc(answers[id]||'')+'</textarea></div><div class="study-buttons"><button data-study-reveal="'+id+'">Показать прошлый ответ и объяснение</button></div><div id="study-feedback-'+id+'" hidden><p class="study-line"><span class="study-tag '+kind+'">'+({ok:'Верно',fix:'Исправить',natural:'Естественнее'}[kind]||'Разбор')+'</span></p><div class="study-line study-original"><b>Твой ответ:</b> '+esc(your)+'</div><div class="study-line study-correct"><b>Правильно / естественнее:</b> '+esc(answer)+'</div><div class="study-line study-why"><b>Почему:</b> '+esc(why)+'</div></div></details>';
+return '<details class="study-detail" data-id="'+id+'"><summary>'+(i+1)+'. '+esc(title)+'</summary><div class="study-write"><label for="study-a-'+id+'">Попробуй ещё раз (сохраняется только в этом браузере):</label><textarea id="study-a-'+id+'" data-study-answer="'+id+'" placeholder="Напиши ответ по-английски…">'+esc(answers[id]||'')+'</textarea></div><div class="study-buttons"><button data-study-check="'+id+'">Проверить мой новый ответ</button><button data-study-reveal="'+id+'">Показать прошлый ответ и объяснение</button></div><div class="study-current-feedback" id="study-current-'+id+'" aria-live="polite"></div><div id="study-feedback-'+id+'" hidden><p class="study-line"><span class="study-tag '+kind+'">'+({ok:'В старой работе — верно',fix:'В старой работе — исправляли',natural:'В старой работе — естественнее'}[kind]||'Разбор прошлой работы')+'</span></p><div class="study-line study-original"><b>Твой ответ в прошлой работе:</b> '+esc(your)+'</div><div class="study-line study-correct"><b>Правильно / естественнее:</b> '+esc(answer)+'</div><div class="study-line study-why"><b>Почему:</b> '+esc(why)+'</div></div></details>';
 }).join('');
+const normCurrent=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-zа-яё0-9\s']/gi,' ').replace(/\s+/g,' ').trim();
+list.querySelectorAll('[data-study-check]').forEach(b=>b.onclick=()=>{
+  const key=b.dataset.studyCheck,parts=key.split('-').map(Number),entry=groups[parts[0]].items[parts[1]];
+  const submitted=document.getElementById('study-a-'+key).value.trim();
+  const slot=document.getElementById('study-current-'+key);
+  if(!submitted){slot.innerHTML='<div class="study-line study-why">Сначала напиши ответ в поле выше.</div>';return;}
+  const expected=entry[2];
+  const variants=expected.split(/\s+\/\s+/).map(x=>normCurrent(x));
+  const equal=variants.includes(normCurrent(submitted));
+  const id='david_archive_attempts_v2',store=(()=>{try{return JSON.parse(localStorage.getItem(id))||{}}catch(e){return {}}})();
+  store[key]={answer:submitted,matching:equal,date:new Date().toISOString()};
+  try{localStorage.setItem(id,JSON.stringify(store))}catch(e){}
+  slot.innerHTML='<div class="study-line '+(equal?'study-correct':'study-original')+'"><b>Проверка нового ответа:</b> '+(equal?'Совпадает с образцом.':'Не совпадает с образцом. Это нужно проверить; автоматически «Верно» не ставим.')+'</div><div class="study-line study-correct"><b>Целевой вариант:</b> '+esc(expected)+'</div><div class="study-line study-why"><b>Объяснение:</b> '+esc(entry[4])+'</div>'+(equal?'':'<div class="study-line study-why">Возможен другой корректный перевод — проверь его со мной. Но в этом упражнении мы закрепляем именно целевую лексику.</div>');
+});
 list.querySelectorAll('[data-study-reveal]').forEach(b=>b.onclick=()=>{const f=document.getElementById('study-feedback-'+b.dataset.studyReveal);f.hidden=!f.hidden;b.textContent=f.hidden?'Показать прошлый ответ и объяснение':'Скрыть разбор'});
 list.querySelectorAll('[data-study-answer]').forEach(a=>a.addEventListener('input',()=>{answers[a.dataset.studyAnswer]=a.value;try{localStorage.setItem('david_archive_answers_v1',JSON.stringify(answers))}catch(e){}}));
 }
